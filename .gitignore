@@ -1,0 +1,19 @@
+# Ignora uma pasta inteira (barra no final indica diretório)
+node_modules/
+dist/
+build/
+database/
+
+# Ignora um arquivo específico na raiz ou em subpastas
+.env
+secrets.json
+
+# Ignora todos os arquivos com uma extensão
+*.log
+*.tmp
+
+# Caminho relativo apenas à raiz do projeto (barra no início)
+/config-local.json
+
+# Exceção: mantém este arquivo mesmo que *.log ignore outros
+!importante.log
