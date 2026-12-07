@@ -2,7 +2,7 @@
 
 ## Stack
 - .NET 10, C#, Minimal API
-- Persistência em postgresql via EF Core
+- Persistência em Postgresql via EF Core
 - Testes com xUnit
 
 ## Arquitetura
@@ -22,3 +22,5 @@
 ## Governança
 - Se o plano contradiz a constituição, quem muda é o plano
 - Se a constituição precisa mudar, muda em commit separado
+
+## Agente de IA não é permitido dar commit ser ordem expressa

@@ -27,17 +27,18 @@ esse link e acompanhe quantos acessos ele recebeu.
 - RF-04: acessar um link curto existente redireciona para a URL de destino
 - RF-05: cada acesso a um link válido incrementa o contador daquele link,
   incluindo acessos repetidos e automatizados
-- RF-06: o criador pode definir uma data de expiração para o link; a data e o
-  limite de validade são interpretados em UTC, e o link permanece válido até o
-  fim da data informada
-- RF-07: o sistema devolve o total de acessos de um link a qualquer pessoa que
-  conheça seu código
+- RF-06: o criador pode definir uma data e hora de expiração para o link em UTC;
+  o link permanece válido até o instante informado
+- RF-07: o sistema devolve a URL de destino, o total de acessos e a expiração de
+  um link mediante envio da chave estática de gerenciamento configurada na
+  aplicação
 - RF-08: os links e seus dados devem ser persistidos em banco de dados para que
   não se percam após reinício da aplicação
 
 ## Regras de negócio
 - RN-01: o código do link é único em todo o sistema
-- RN-02: a URL de destino precisa usar http ou https e ser publicamente acessível
+- RN-02: a URL de destino precisa usar http ou https e responder a uma
+  verificação HTTP ativa, inclusive quando for um endereço local
 - RN-03: link expirado não redireciona e não conta acesso
 - RN-04: o contador de acessos nunca diminui
 - RN-05: códigos automáticos e personalizados aceitam somente A-Z maiúsculo e
@@ -52,8 +53,10 @@ esse link e acompanhe quantos acessos ele recebeu.
   novamente
 - Código inexistente no acesso: responder que o link não existe
 - URL de destino com mais de 2048 caracteres: recusar
-- URL de destino não publicamente acessível: recusar
-- Data de expiração no passado: recusar na criação
+- URL de destino inacessível ou que não responde com sucesso/redirecionamento:
+  recusar
+- Data e hora de expiração no passado: recusar na criação
+- Consulta de estatísticas sem chave ou com chave inválida: recusar com 401
 
 ## Fora de escopo
 - Cadastro e login de usuários
@@ -64,7 +67,9 @@ esse link e acompanhe quantos acessos ele recebeu.
 ## Critérios de aceite
 - Criar um link e acessá-lo redireciona para o destino informado
 - Dois links não podem ter o mesmo código
-- Link com data de expiração vencida responde erro e não incrementa o contador
-- Um link ainda válido funciona até o fim de sua data de expiração em UTC
-- Qualquer pessoa que conheça o código pode consultar o total de acessos
+- Link com data e hora de expiração vencida responde erro (410) e não incrementa
+  o contador
+- Um link ainda válido funciona até a data e hora de expiração informada em UTC
+- A consulta de estatísticas retorna URL de destino, total de acessos e
+  expiração apenas quando a chave estática de gerenciamento é válida
 - Após reiniciar a aplicação, os links persistidos no banco continuam funcionando
