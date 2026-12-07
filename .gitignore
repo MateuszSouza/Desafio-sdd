@@ -3,6 +3,9 @@ node_modules/
 dist/
 build/
 database/
+bin/
+obj/
+.vs/
 
 # Ignora um arquivo específico na raiz ou em subpastas
 .env
