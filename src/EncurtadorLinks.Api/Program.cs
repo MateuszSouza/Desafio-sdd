@@ -17,11 +17,9 @@ builder.Services.Configure<OpcoesSeguranca>(
 builder.Services.AddDbContext<EncurtadorDbContext>((provedor, opcoes) =>
 {
     var configuracao = provedor.GetRequiredService<IConfiguration>();
-    var stringConexao =
-        configuracao.GetConnectionString("EncurtadorConnection")
-        ?? configuracao["EncurtadorConnection"];
+    var stringConexao = ResolvedorConexaoBanco.ObterStringConexao(configuracao);
 
-    if (string.IsNullOrWhiteSpace(stringConexao))
+    if (stringConexao is null)
     {
         if (EF.IsDesignTime)
         {
@@ -29,8 +27,7 @@ builder.Services.AddDbContext<EncurtadorDbContext>((provedor, opcoes) =>
             return;
         }
 
-        throw new InvalidOperationException(
-            "A connection string 'EncurtadorConnection' não foi configurada nos User Secrets.");
+        _ = ResolvedorConexaoBanco.ObterStringConexaoObrigatoria(configuracao);
     }
 
     opcoes.UseNpgsql(stringConexao);

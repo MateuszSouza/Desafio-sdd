@@ -1,0 +1,472 @@
+{
+  "info": {
+    "_postman_id": "7f3c8a12-4b29-4e6a-9d11-8c5f2b1e90a4",
+    "name": "Encurtador de Links (.NET 10)",
+    "description": "Collection para testar todos os endpoints e casos de borda da API EncurtadorLinks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5080",
+      "type": "string"
+    },
+    {
+      "key": "chaveGerenciamento",
+      "value": "chave-dev-local-encurtador",
+      "type": "string"
+    },
+    {
+      "key": "codigo",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Caminho Feliz",
+      "item": [
+        {
+          "name": "POST Criar link (código automático)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const corpo = pm.response.json();",
+                  "    pm.collectionVariables.set('codigo', corpo.codigo);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlDestino\": \"https://example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/links",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links"
+              ]
+            },
+            "description": "Cria um link com código automático de 7 caracteres (A-Z e 1-9) e salva o código na variável {{codigo}}."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Criar link (código próprio + expiração UTC)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201) {",
+                  "    const corpo = pm.response.json();",
+                  "    pm.collectionVariables.set('codigo', corpo.codigo);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlDestino\": \"https://example.com\",\n  \"codigo\": \"MEULINK1\",\n  \"expiraEmUtc\": \"2027-12-31T23:59:59Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/links",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links"
+              ]
+            },
+            "description": "Cria um link com código personalizado (4 a 20 caracteres A-Z e 1-9) e data/hora de expiração em UTC."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Redirecionar por código (302)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 302 Found com header Location', function () {",
+                  "    pm.response.to.have.status(302);",
+                  "    pm.response.to.have.header('Location');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/{{codigo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{codigo}}"
+              ]
+            },
+            "description": "Redireciona para a URL de destino com HTTP 302 e incrementa o contador de acessos. Follow redirects está desabilitado para inspecionar o 302 diretamente."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Consultar estatísticas (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200 OK com dados de estatísticas', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const corpo = pm.response.json();",
+                  "    pm.expect(corpo).to.have.property('urlDestino');",
+                  "    pm.expect(corpo).to.have.property('totalAcessos');",
+                  "    pm.expect(corpo).to.have.property('expiraEmUtc');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Chave-Gerenciamento",
+                "value": "{{chaveGerenciamento}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/links/{{codigo}}/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links",
+                "{{codigo}}",
+                "stats"
+              ]
+            },
+            "description": "Retorna urlDestino, totalAcessos e expiraEmUtc mediante header X-Chave-Gerenciamento."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Validações e Erros",
+      "item": [
+        {
+          "name": "POST URL com protocolo inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlDestino\": \"ftp://example.com/arquivo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/links",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST URL inacessível (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlDestino\": \"http://localhost:59999/nao-existe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/links",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Código personalizado inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlDestino\": \"https://example.com\",\n  \"codigo\": \"link0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/links",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links"
+              ]
+            },
+            "description": "Usa letras minúsculas e o dígito 0 — deve retornar 400 ProblemDetails."
+          },
+          "response": []
+        },
+        {
+          "name": "POST Expiração no passado (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlDestino\": \"https://example.com\",\n  \"expiraEmUtc\": \"2020-01-01T00:00:00Z\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/links",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Código duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urlDestino\": \"https://example.com\",\n  \"codigo\": \"MEULINK1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/links",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links"
+              ]
+            },
+            "description": "Execute após criar o link MEULINK1 para validar retorno 409 Conflict."
+          },
+          "response": []
+        },
+        {
+          "name": "GET Redirecionar código inexistente (404)",
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/NAOEXISTE9",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "NAOEXISTE9"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Estatísticas sem chave (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/links/{{codigo}}/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links",
+                "{{codigo}}",
+                "stats"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Estatísticas com chave inválida (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Chave-Gerenciamento",
+                "value": "chave-incorreta",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/links/{{codigo}}/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links",
+                "{{codigo}}",
+                "stats"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Estatísticas de código inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Chave-Gerenciamento",
+                "value": "{{chaveGerenciamento}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/links/NAOEXISTE9/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "links",
+                "NAOEXISTE9",
+                "stats"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
