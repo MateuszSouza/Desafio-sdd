@@ -14,9 +14,12 @@ secrets.json
 # Ignora todos os arquivos com uma extensão
 *.log
 *.tmp
+*.zip
 
 # Caminho relativo apenas à raiz do projeto (barra no início)
 /config-local.json
+
+notes.txt
 
 # Exceção: mantém este arquivo mesmo que *.log ignore outros
 !importante.log
