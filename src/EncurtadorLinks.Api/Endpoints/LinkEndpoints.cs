@@ -16,11 +16,7 @@ public static class LinkEndpoints
         return app;
     }
 
-    private static async Task<IResult> CriarLinkAsync(
-        CriarLinkRequisicao? requisicao,
-        HttpContext httpContext,
-        LinkServico servico,
-        CancellationToken cancellationToken)
+    private static async Task<IResult> CriarLinkAsync(CriarLinkRequisicao? requisicao, HttpContext httpContext,LinkServico servico,CancellationToken cancellationToken)
     {
         if (requisicao is null)
         {

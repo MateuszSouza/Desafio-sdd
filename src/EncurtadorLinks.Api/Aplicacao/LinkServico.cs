@@ -32,14 +32,13 @@ public sealed class LinkServico
         _provedorTempo = provedorTempo;
     }
 
-    public async Task<ResultadoOperacao<CriarLinkResposta>> CriarAsync(
-        CriarLinkRequisicao requisicao,
-        string urlBase,
-        CancellationToken cancellationToken = default)
+    public async Task<ResultadoOperacao<CriarLinkResposta>> CriarAsync(CriarLinkRequisicao requisicao, string urlBase, CancellationToken cancellationToken = default)
     {
         var erroUrl = await _validadorUrl.ValidarAsync(requisicao.UrlDestino, cancellationToken);
         if (erroUrl is not null)
+        {
             return ResultadoOperacao<CriarLinkResposta>.ErroValidacao(erroUrl);
+        }
 
         var agoraUtc = _provedorTempo.GetUtcNow();
         DateTimeOffset? expiraEmUtc = null;
@@ -48,7 +47,9 @@ public sealed class LinkServico
         {
             expiraEmUtc = requisicao.ExpiraEmUtc.Value.ToUniversalTime();
             if (expiraEmUtc.Value <= agoraUtc)
+            {
                 return ResultadoOperacao<CriarLinkResposta>.ErroValidacao("A data e hora de expiração deve estar no futuro (UTC).");
+            }
         }
 
         if (requisicao.Codigo is not null)
