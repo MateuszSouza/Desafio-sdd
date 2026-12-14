@@ -14,4 +14,4 @@
 | T-10 | *(Stand-by)* Cache em memória dos links mais acessados | — | T-07 | Adiada até nova definição | |
 | T-11 | Suportar data e hora de expiração em UTC (recusa no passado e retorno 410 sem incrementar) | RF-06, RN-03 | T-05, T-07, T-08 | Testes cobrem expiração no passado (400) e link expirado (410 sem incremento) | completed |
 | T-12 | Configurar a connection string do banco lendo do User Secrets (`EncurtadorConnection`) | RF-08, D-01 | T-01 | Aplicação e migrações leem `EncurtadorConnection` via User Secrets sem credenciais no código | completed |
-| T-13 | Reestruturação de pastas: Mover todos os arquivos da api para dentro da pasta 'Backend'
+| T-13 | Reestruturação de pastas: Mover todos os arquivos da api para dentro da pasta 'Backend' | Organização | T-01 | Solução compila e todos os 132 testes passam em `src/Backend/` | completed |
