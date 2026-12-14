@@ -23,3 +23,7 @@ notes.txt
 
 # Exceção: mantém este arquivo mesmo que *.log ignore outros
 !importante.log
+Outros/Validar funcionamento.txt
+notes
+.vs/slnx.sqlite
+.vs/slnx.sqlite
